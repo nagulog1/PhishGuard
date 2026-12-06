@@ -1,0 +1,168 @@
+{
+  "logreg": {
+    "fit_seconds": 1.4,
+    "val@0.5": {
+      "threshold": 0.5,
+      "precision": 0.8447,
+      "recall": 0.7548,
+      "f1": 0.7972,
+      "fpr": 0.1169,
+      "roc_auc": 0.8967,
+      "pr_auc": 0.8982,
+      "n_pos": 17597,
+      "n_neg": 20894
+    },
+    "test@0.5": {
+      "threshold": 0.5,
+      "precision": 0.912,
+      "recall": 0.7426,
+      "f1": 0.8186,
+      "fpr": 0.0955,
+      "roc_auc": 0.8779,
+      "pr_auc": 0.9217,
+      "n_pos": 57856,
+      "n_neg": 43396
+    },
+    "popular_fpr@0.5": 0.1511,
+    "thresholds": {
+      "amber": 0.7922286987304688,
+      "red": 0.9562720060348511
+    },
+    "test@red": {
+      "threshold": 0.9563,
+      "precision": 0.9886,
+      "recall": 0.3809,
+      "f1": 0.5499,
+      "fpr": 0.0058,
+      "roc_auc": 0.8779,
+      "pr_auc": 0.9217,
+      "n_pos": 57856,
+      "n_neg": 43396
+    },
+    "popular_fpr@red": 0.0069
+  },
+  "random_forest": {
+    "fit_seconds": 32.8,
+    "val@0.5": {
+      "threshold": 0.5,
+      "precision": 0.8951,
+      "recall": 0.765,
+      "f1": 0.825,
+      "fpr": 0.0755,
+      "roc_auc": 0.9299,
+      "pr_auc": 0.9281,
+      "n_pos": 17597,
+      "n_neg": 20894
+    },
+    "test@0.5": {
+      "threshold": 0.5,
+      "precision": 0.9377,
+      "recall": 0.8405,
+      "f1": 0.8865,
+      "fpr": 0.0745,
+      "roc_auc": 0.9523,
+      "pr_auc": 0.9657,
+      "n_pos": 57856,
+      "n_neg": 43396
+    },
+    "popular_fpr@0.5": 0.096,
+    "thresholds": {
+      "amber": 0.6596433520317078,
+      "red": 0.9129906296730042
+    },
+    "test@red": {
+      "threshold": 0.913,
+      "precision": 0.9938,
+      "recall": 0.4347,
+      "f1": 0.6049,
+      "fpr": 0.0036,
+      "roc_auc": 0.9523,
+      "pr_auc": 0.9657,
+      "n_pos": 57856,
+      "n_neg": 43396
+    },
+    "popular_fpr@red": 0.005
+  },
+  "xgboost": {
+    "fit_seconds": 8.0,
+    "val@0.5": {
+      "threshold": 0.5,
+      "precision": 0.8983,
+      "recall": 0.7908,
+      "f1": 0.8411,
+      "fpr": 0.0754,
+      "roc_auc": 0.9448,
+      "pr_auc": 0.941,
+      "n_pos": 17597,
+      "n_neg": 20894
+    },
+    "test@0.5": {
+      "threshold": 0.5,
+      "precision": 0.9288,
+      "recall": 0.8604,
+      "f1": 0.8933,
+      "fpr": 0.088,
+      "roc_auc": 0.9587,
+      "pr_auc": 0.9714,
+      "n_pos": 57856,
+      "n_neg": 43396
+    },
+    "popular_fpr@0.5": 0.1065,
+    "thresholds": {
+      "amber": 0.7436034083366394,
+      "red": 0.9569219350814819
+    },
+    "test@red": {
+      "threshold": 0.9569,
+      "precision": 0.9937,
+      "recall": 0.6387,
+      "f1": 0.7776,
+      "fpr": 0.0054,
+      "roc_auc": 0.9587,
+      "pr_auc": 0.9714,
+      "n_pos": 57856,
+      "n_neg": 43396
+    },
+    "popular_fpr@red": 0.0053
+  },
+  "xgboost_feature_importance": {
+    "sus_tld": 0.2619999945163727,
+    "is_shortener": 0.16050000488758087,
+    "n_subdomains": 0.13269999623298645,
+    "has_ip_host": 0.06459999829530716,
+    "brand_outside_domain": 0.052799999713897705,
+    "n_sus_keywords": 0.049400001764297485,
+    "brand_in_domain_not_exact": 0.032999999821186066,
+    "n_hyphens_path": 0.02800000086426735,
+    "has_at": 0.021900000050663948,
+    "has_double_slash_path": 0.01720000058412552,
+    "n_hyphens_host": 0.016200000420212746,
+    "path_len": 0.015599999576807022,
+    "n_dots_host": 0.0142000000923872,
+    "tld_len": 0.013899999670684338,
+    "max_consonant_run": 0.013100000098347664,
+    "n_digits_host": 0.010599999688565731,
+    "https_token": 0.009499999694526196,
+    "n_special": 0.008799999952316284,
+    "vowel_ratio_domain": 0.007499999832361937,
+    "path_depth": 0.007199999876320362,
+    "query_len": 0.007000000216066837,
+    "domain_label_len": 0.006399999838322401,
+    "n_query_params": 0.006099999882280827,
+    "domain_has_digit": 0.005799999926239252,
+    "longest_token": 0.004699999932199717,
+    "url_len": 0.004399999976158142,
+    "risky_extension": 0.004100000020116568,
+    "digit_ratio": 0.003800000064074993,
+    "host_len": 0.003700000001117587,
+    "has_punycode": 0.0035000001080334187,
+    "has_tilde": 0.0032999999821186066,
+    "has_port": 0.003000000026077032,
+    "domain_entropy": 0.00279999990016222,
+    "url_entropy": 0.00279999990016222,
+    "non_ascii": 0.0
+  },
+  "best": "xgboost",
+  "red_fpr_target_on_val": 0.005,
+  "amber_fpr_target_on_val": 0.03
+}

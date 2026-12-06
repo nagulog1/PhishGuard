@@ -1,0 +1,16 @@
+split,source,label,n,domains,first,last
+fresh,phishing_database,1,20000,20000,,
+popular,crux_top10k,0,10000,8354,,
+test,crux_tail,0,16706,15481,,
+test,iscx_benign,0,3691,44,,
+test,jpcert,1,57856,39124,2025-01-06 09:56:00,2026-09-30 17:32:00
+test,kaggle_good,0,22999,9150,,
+train,crux_tail,0,59616,55044,,
+train,iscx_benign,0,18215,146,,
+train,jpcert,1,189891,112156,2019-01-04 10:12:00,2024-06-28 17:42:00
+train,kaggle_good,0,79931,31672,,
+train,phishtank,1,12992,5988,2008-11-07 15:04:00,2020-05-09 22:01:43
+val,crux_tail,0,8268,7739,,
+val,iscx_benign,0,1731,17,,
+val,jpcert,1,17597,13289,2024-07-01 10:31:00,2024-12-27 18:47:00
+val,kaggle_good,0,10895,4602,,

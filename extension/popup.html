@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="ui.css">
+</head>
+<body class="popup">
+  <header><strong>PhishGuard</strong> <a href="options.html" target="_blank" id="opts">Settings</a></header>
+  <section id="current">
+    <div class="pill" id="verdict">…</div>
+    <p class="url" id="url"></p>
+    <ul id="reasons"></ul>
+  </section>
+  <form id="manual">
+    <input id="manualUrl" type="text" placeholder="Paste a link to check" autocomplete="off">
+    <button type="submit">Check</button>
+  </form>
+  <section id="manualResult" hidden>
+    <div class="pill" id="mVerdict"></div>
+    <ul id="mReasons"></ul>
+  </section>
+  <script src="popup.js"></script>
+</body>
+</html>

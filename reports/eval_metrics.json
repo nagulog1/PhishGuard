@@ -1,0 +1,227 @@
+{
+  "model_version": "xgboost-20261206",
+  "thresholds": {
+    "amber": 0.7436034083366394,
+    "red": 0.9569219350814819
+  },
+  "test": {
+    "n_phish": 57856,
+    "n_legit": 43396,
+    "roc_auc": 0.9587,
+    "pr_auc": 0.9714,
+    "at_0.5": {
+      "precision": 0.9288,
+      "recall": 0.8604,
+      "fpr": 0.088,
+      "tp": 49782,
+      "fp": 3817,
+      "fn": 8074
+    },
+    "at_red(warning page)": {
+      "precision": 0.9937,
+      "recall": 0.6387,
+      "fpr": 0.0054,
+      "tp": 36952,
+      "fp": 235,
+      "fn": 20904
+    },
+    "at_amber(badge or worse)": {
+      "precision": 0.9663,
+      "recall": 0.7819,
+      "fpr": 0.0363,
+      "tp": 45235,
+      "fp": 1576,
+      "fn": 12621
+    },
+    "at_red_with_allowlist": {
+      "precision": 0.9937,
+      "recall": 0.6387,
+      "fpr": 0.0054,
+      "tp": 36952,
+      "fp": 235,
+      "fn": 20904
+    },
+    "recall_at_red_by_month": {
+      "2025-01": 0.668,
+      "2025-02": 0.682,
+      "2025-03": 0.75,
+      "2025-04": 0.595,
+      "2025-05": 0.574,
+      "2025-06": 0.606,
+      "2025-07": 0.766,
+      "2025-08": 0.568,
+      "2025-09": 0.664,
+      "2025-10": 0.683,
+      "2025-11": 0.832,
+      "2025-12": 0.678,
+      "2026-01": 0.636,
+      "2026-02": 0.522,
+      "2026-03": 0.534,
+      "2026-04": 0.564,
+      "2026-05": 0.49,
+      "2026-06": 0.395,
+      "2026-07": 0.289,
+      "2026-08": 0.668,
+      "2026-09": 0.537
+    },
+    "fpr_at_red_by_legit_source": {
+      "crux_tail": 0.0072,
+      "iscx_benign": 0.0005,
+      "kaggle_good": 0.0049
+    },
+    "precision_at_1pct_prevalence_red": 0.5444
+  },
+  "fresh_phishing_database": {
+    "n": 20000,
+    "recall_at_red": 0.4681,
+    "recall_at_amber": 0.6577
+  },
+  "popular_crux_top10k": {
+    "n": 10000,
+    "false_alarm_rate_red_model_only": 0.0053,
+    "amber_or_red_rate_model_only": 0.0407,
+    "false_alarm_rate_red_top1k_model_only": 0.005,
+    "false_alarm_rate_red_rank1k_10k_model_only": 0.0053,
+    "false_alarm_rate_red_with_allowlist": 0.0044,
+    "amber_or_red_rate_with_allowlist": 0.0334,
+    "flagged_red_with_allowlist": [
+      "m.aiscore.com",
+      "ts32.x3.europe.travian.com",
+      "market.yandex.ru",
+      "t.rasp.yandex.ru",
+      "ww2.dealertrack.app.coxautoinc.com",
+      "pointmall-rakuten-farm.ib-game.jp",
+      "ts50.x5.europe.travian.com",
+      "x2tb.qevro.vip",
+      "afisha.yandex.ru",
+      "8f7b.mggo33.vip",
+      "wap.nnppffccddggdd.com",
+      "wrmb.juxro.vip",
+      "cop.admhmao.ru",
+      "drive2.ru",
+      "f1.apps.elf.edmentum.com",
+      "3iskk.xyz",
+      "vkvideo.ru",
+      "steamdb.info",
+      "dpbgj.xyz",
+      "m.vkvideo.ru",
+      "ts12.x1.europe.travian.com",
+      "ts7.x1.europe.travian.com",
+      "tavvkkj.xyz",
+      "ergxr.bisivxjqs.vip",
+      "pg21.ru",
+      "pg12.ru",
+      "forms.yandex.ru",
+      "smartbsplus.kpdcl.net",
+      "wbhbhks5x3.xyz",
+      "qzpay.vip",
+      "rog.x3.europe.travian.com",
+      "ts11.x1.europe.travian.com",
+      "pay.beibeipay.top",
+      "in.rts.dolphinprod.last-mile.amazon.dev",
+      "9nhaetmcio.xdyxxddfqd.net",
+      "lms-courses.pegaso.multiversity.click",
+      "moodle-courses2527.wolfware.ncsu.edu",
+      "matchtv.ru",
+      "dubmv.xyz",
+      "selcuksportshdfe44b96fcb.xyz",
+      "rog.x1.europe.travian.com",
+      "3hd1.tavza.vip",
+      "start.schulportal.hessen.de",
+      "news.rambler.ru"
+    ]
+  },
+  "val_threshold_sweep": [
+    {
+      "threshold": 0.5,
+      "precision": 0.8983,
+      "recall": 0.7908,
+      "fpr": 0.0754,
+      "popular_fpr": 0.1065
+    },
+    {
+      "threshold": 0.6,
+      "precision": 0.9219,
+      "recall": 0.7417,
+      "fpr": 0.0529,
+      "popular_fpr": 0.0696
+    },
+    {
+      "threshold": 0.7,
+      "precision": 0.9422,
+      "recall": 0.702,
+      "fpr": 0.0363,
+      "popular_fpr": 0.0478
+    },
+    {
+      "threshold": 0.8,
+      "precision": 0.9609,
+      "recall": 0.6492,
+      "fpr": 0.0223,
+      "popular_fpr": 0.032
+    },
+    {
+      "threshold": 0.85,
+      "precision": 0.9686,
+      "recall": 0.6151,
+      "fpr": 0.0168,
+      "popular_fpr": 0.0233
+    },
+    {
+      "threshold": 0.9,
+      "precision": 0.9763,
+      "recall": 0.5745,
+      "fpr": 0.0117,
+      "popular_fpr": 0.0135
+    },
+    {
+      "threshold": 0.957,
+      "precision": 0.9882,
+      "recall": 0.495,
+      "fpr": 0.005,
+      "popular_fpr": 0.0053
+    },
+    {
+      "threshold": 0.95,
+      "precision": 0.9869,
+      "recall": 0.509,
+      "fpr": 0.0057,
+      "popular_fpr": 0.0058
+    },
+    {
+      "threshold": 0.97,
+      "precision": 0.9926,
+      "recall": 0.4646,
+      "fpr": 0.0029,
+      "popular_fpr": 0.0039
+    },
+    {
+      "threshold": 0.99,
+      "precision": 0.9967,
+      "recall": 0.3832,
+      "fpr": 0.0011,
+      "popular_fpr": 0.0011
+    }
+  ],
+  "latency": {
+    "in_process_predict_ms": {
+      "p50": 6.016,
+      "p95": 9.079
+    },
+    "n": 1000,
+    "uncached_roundtrip_ms": {
+      "p50": 8.562,
+      "p95": 11.316,
+      "mean": 8.908
+    },
+    "cached_roundtrip_ms": {
+      "p50": 1.582,
+      "p95": 2.139,
+      "mean": 1.615
+    },
+    "server_side_uncached_ms": {
+      "p50": 6.667,
+      "p95": 9.28
+    }
+  }
+}

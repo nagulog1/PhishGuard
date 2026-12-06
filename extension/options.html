@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>PhishGuard settings</title>
+  <link rel="stylesheet" href="ui.css">
+</head>
+<body class="options">
+  <main>
+    <h1>PhishGuard settings</h1>
+    <label>API base URL <input id="apiBase" type="url" placeholder="http://127.0.0.1:8000"></label>
+    <p class="fine">If you host the API elsewhere, use HTTPS. Chrome will ask you to grant access to that host.</p>
+    <label class="check"><input id="hoverChecks" type="checkbox"> Check links when I hover over them</label>
+    <label class="check"><input id="interstitial" type="checkbox"> Show a warning page before likely phishing pages load</label>
+    <button id="save" class="primary">Save</button> <span id="status"></span>
+    <h2>Privacy</h2>
+    <p class="fine">PhishGuard sends a URL to your API only when you open a page or hover a link. The API keeps no logs and no copy of the URL; its short-lived in-memory cache is keyed by a salted hash.</p>
+  </main>
+  <script src="options.js"></script>
+</body>
+</html>

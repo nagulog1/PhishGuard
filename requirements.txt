@@ -1,0 +1,11 @@
+fastapi==0.165.2
+uvicorn==0.54.0
+pydantic>=2
+scikit-learn==1.9.1
+xgboost==3.4.1
+numpy>=2
+pandas>=2.2
+joblib>=1.4
+tldextract>=5
+httpx>=0.27
+pytest>=8

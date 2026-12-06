@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>PhishGuard warning</title>
+  <link rel="stylesheet" href="ui.css">
+</head>
+<body class="warning">
+  <main>
+    <div class="shield">!</div>
+    <h1>This page looks like phishing</h1>
+    <p class="lede">PhishGuard stopped this page before it loaded. Phishing pages imitate real sites to steal passwords or payment details.</p>
+    <p class="url" id="url"></p>
+    <p id="score"></p>
+    <h2>Why it was flagged</h2>
+    <ul id="reasons"><li>Checking…</li></ul>
+    <div class="actions">
+      <button id="back" class="primary">Back to safety</button>
+      <button id="allow" class="ghost">Allow once</button>
+    </div>
+    <p class="fine">The check uses only the URL text. If you trust this link, "Allow once" opens it this one time; you will be warned again next time.</p>
+  </main>
+  <script src="warning.js"></script>
+</body>
+</html>
