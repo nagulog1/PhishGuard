@@ -1,10 +1,11 @@
 """Train the baseline and tree models, tune thresholds on validation, save the best.
 
 Usage: python scripts/train.py data/processed
-Writes models/phishguard.joblib and reports/train_metrics.json.
+Writes models/phishguard.json + models/phishguard_meta.json and reports/train_metrics.json.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import sys
@@ -111,12 +112,21 @@ def main(processed: str) -> None:
     print("best on validation PR-AUC:", best)
     os.makedirs(f"{ROOT}/models", exist_ok=True)
     os.makedirs(f"{ROOT}/reports", exist_ok=True)
-    bundle = {"model": fitted[best], "kind": best, "feature_names": FEATURE_NAMES,
-              "thresholds": report[best]["thresholds"],
-              "version": f"{best}-{time.strftime('%Y%m%d')}",
-              "split": "phishing by first-seen date (train<2024-07, val 2024-H2, test>=2025); "
-                       "legit by registered-domain hash; domains disjoint across splits"}
-    joblib.dump(bundle, f"{ROOT}/models/phishguard.joblib", compress=3)
+    version = f"{best}-{time.strftime('%Y%m%d')}"
+    if best == "xgboost":
+        model_file = "phishguard.json"
+        fitted[best].save_model(f"{ROOT}/models/{model_file}")
+    else:
+        model_file = "phishguard.joblib"
+        joblib.dump(fitted[best], f"{ROOT}/models/{model_file}", compress=3)
+    with open(f"{ROOT}/models/{model_file}", "rb") as fh:
+        digest = hashlib.sha256(fh.read()).hexdigest()
+    meta = {"kind": best, "version": version, "model_file": model_file, "sha256": digest,
+            "feature_names": list(FEATURE_NAMES), "thresholds": report[best]["thresholds"],
+            "split": "phishing by first-seen date (train<2024-07, val 2024-H2, test>=2025); "
+                     "legit by registered-domain hash; domains disjoint across splits"}
+    with open(f"{ROOT}/models/phishguard_meta.json", "w") as fh:
+        json.dump(meta, fh, indent=2)
     if best == "xgboost":
         imp = dict(zip(FEATURE_NAMES, fitted[best].feature_importances_.round(4).tolist()))
         report["xgboost_feature_importance"] = dict(sorted(imp.items(), key=lambda kv: -kv[1]))

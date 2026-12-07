@@ -47,3 +47,22 @@ def test_cache_does_not_store_plain_urls():
     for k, (_, v) in cache._d.items():
         assert isinstance(k, bytes) and len(k) == 32
         assert url not in repr(v)
+
+
+def test_model_loads_with_crlf_and_rejects_damage(tmp_path):
+    import json
+    import shutil
+
+    import pytest
+
+    from phishguard.model import DEFAULT_MODEL, MODELS_DIR, Predictor
+    meta = json.load(open(DEFAULT_MODEL))
+    src = open(f"{MODELS_DIR}/{meta['model_file']}", "rb").read()
+    shutil.copy(DEFAULT_MODEL, tmp_path / "phishguard_meta.json")
+    (tmp_path / meta["model_file"]).write_bytes(src.replace(b"\n", b"\r\n"))
+    p = Predictor(model_path=str(tmp_path / "phishguard_meta.json"), use_allowlist=False)
+    assert abs(p.predict("http://198.51.100.7/paypal/login").score - predictor.predict(
+        "http://198.51.100.7/paypal/login").score) < 1e-6
+    (tmp_path / meta["model_file"]).write_bytes(src[: len(src) // 2])
+    with pytest.raises(RuntimeError, match="damaged"):
+        Predictor(model_path=str(tmp_path / "phishguard_meta.json"))

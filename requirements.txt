@@ -1,11 +1,12 @@
-fastapi==0.165.2
-uvicorn==0.54.0
+# The model is stored in XGBoost's JSON format, which loads in any XGBoost >= 2.0.
+fastapi>=0.110
+uvicorn>=0.29
 pydantic>=2
-scikit-learn==1.9.1
-xgboost==3.4.1
-numpy>=2
+xgboost>=2.0
+scikit-learn>=1.4
+numpy>=1.26
 pandas>=2.2
-joblib>=1.4
+joblib>=1.3
 tldextract>=5
 httpx>=0.27
 pytest>=8

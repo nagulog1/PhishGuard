@@ -114,6 +114,8 @@ features are computed from the string alone, with an offline public-suffix list.
 
 ## Run it
 
+Run the commands from the repository's top folder (the one that contains `api/` and `models/`).
+
 ```bash
 pip install -r requirements.txt
 uvicorn api.main:app --port 8000 --no-access-log
@@ -128,6 +130,22 @@ curl -s localhost:8000/check -H 'content-type: application/json' \
   {"feature":"brand_outside_domain","text":"Mentions a well-known brand outside its real domain","weight":1.818}],
  "allowlisted":false,"cached":false,"model_version":"xgboost-20261206","latency_ms":6.4}
 ```
+
+On Windows (Command Prompt):
+
+```bat
+cd %USERPROFILE%\Downloads\PhishGuard-main
+py -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+uvicorn api.main:app --port 8000 --no-access-log
+```
+
+Then open http://127.0.0.1:8000/health in a browser; it should say `"status":"ok"`.
+
+The model is saved in XGBoost's own JSON format (`models/phishguard.json`) with a checksum in
+`models/phishguard_meta.json`, so it loads on any OS and any XGBoost 2.x or later. If the file is
+damaged, the API says so at startup instead of failing with an XGBoost error.
 
 Reasons are the features with the largest positive SHAP contributions for that URL (XGBoost
 `pred_contribs`), translated to plain English.
@@ -150,7 +168,7 @@ few milliseconds the check takes; cached checks are ~2 ms.
 ```bash
 bash scripts/download_data.sh data/raw          # URL lists only
 python scripts/build_dataset.py data/raw data/processed
-python scripts/train.py data/processed           # LR, RF, XGBoost; saves models/phishguard.joblib
+python scripts/train.py data/processed           # LR, RF, XGBoost; saves models/phishguard.json + phishguard_meta.json
 python scripts/build_allowlist.py                 # CrUX top-1000 minus user-content hosts
 python scripts/evaluate.py data/processed        # writes reports/eval_metrics.json
 pytest
@@ -177,7 +195,7 @@ live phishing URL). Save it as `docs/demo.gif` and replace the todo line at the 
 
 ```
 phishguard/features.py   URL parsing and the 35 features (shared by training and the API)
-phishguard/model.py      loads the model, verdict thresholds, reasons, allowlist
+phishguard/model.py      loads the model (XGBoost JSON + checksum), thresholds, reasons, allowlist
 api/main.py              FastAPI /check and /health, in-memory TTL cache
 extension/               Manifest V3 extension (service worker, hover tooltip, warning page, popup, settings)
 scripts/                 download, build dataset and splits, train, allowlist, evaluate

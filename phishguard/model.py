@@ -4,12 +4,18 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass, field
 
-import joblib
+import hashlib
+import json
+
 import numpy as np
 
 from .features import FEATURE_NAMES, extract, parse_url
 
-DEFAULT_MODEL = os.path.join(os.path.dirname(__file__), "..", "models", "phishguard.joblib")
+MODELS_DIR = os.path.join(os.path.dirname(__file__), "..", "models")
+# Metadata (thresholds, features, model file name and checksum). The model itself is
+# stored in XGBoost's own JSON format, which loads across XGBoost versions and
+# operating systems, unlike a pickle.
+DEFAULT_MODEL = os.path.join(MODELS_DIR, "phishguard_meta.json")
 DEFAULT_ALLOWLIST = os.path.join(os.path.dirname(__file__), "..", "models", "allowlist.txt")
 
 # Human-readable explanation for each feature when it pushes towards "phishing".
@@ -67,16 +73,37 @@ def load_allowlist(path: str = DEFAULT_ALLOWLIST) -> frozenset[str]:
         return frozenset(l.strip().lower() for l in f if l.strip() and not l.startswith("#"))
 
 
+def _load_model(path: str, kind: str, sha256: str | None):
+    with open(path, "rb") as f:
+        data = f.read()
+    if path.endswith(".json"):  # tolerate Windows line endings added by a checkout or editor
+        data = data.replace(b"\r\n", b"\n")
+    if sha256 and hashlib.sha256(data).hexdigest() != sha256:
+        raise RuntimeError(
+            f"{os.path.basename(path)} is damaged or incomplete (checksum mismatch). "
+            "Download the repository again, or rebuild it with scripts/train.py.")
+    if kind == "xgboost":
+        from xgboost import XGBClassifier
+        m = XGBClassifier()
+        m.load_model(path)
+        return m
+    import joblib  # logistic regression / random forest fallback
+    return joblib.load(path)
+
+
 class Predictor:
     def __init__(self, model_path: str = DEFAULT_MODEL, allowlist_path: str = DEFAULT_ALLOWLIST,
                  use_allowlist: bool = True):
-        bundle = joblib.load(model_path)
-        self.model = bundle["model"]
-        self.kind = bundle["kind"]
-        self.version = bundle["version"]
-        self.t_amber = float(bundle["thresholds"]["amber"])
-        self.t_red = float(bundle["thresholds"]["red"])
-        assert tuple(bundle["feature_names"]) == FEATURE_NAMES, "feature mismatch"
+        with open(model_path, encoding="utf-8") as f:
+            meta = json.load(f)
+        self.kind = meta["kind"]
+        self.version = meta["version"]
+        self.t_amber = float(meta["thresholds"]["amber"])
+        self.t_red = float(meta["thresholds"]["red"])
+        if tuple(meta["feature_names"]) != FEATURE_NAMES:
+            raise RuntimeError("model was trained with different features; retrain it")
+        self.model = _load_model(os.path.join(os.path.dirname(model_path), meta["model_file"]),
+                                 self.kind, meta.get("sha256"))
         self.allowlist = load_allowlist(allowlist_path) if use_allowlist else frozenset()
 
     def verdict_for(self, score: float) -> str:
