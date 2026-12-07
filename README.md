@@ -5,11 +5,63 @@ service whether a URL looks like phishing and shows a green, amber or red badge.
 shows the verdict next to it, and pages the model is confident about get a warning screen before
 they load, with an **Allow once** button.
 
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph Browser["Chrome extension (Manifest V3)"]
+        NAV["Page navigation<br/>webNavigation.onBeforeNavigate"]
+        HOVER["Link hover<br/>content.js, 350 ms delay"]
+        SW["Service worker<br/>background.js<br/>local cache, 30 min"]
+        BADGE["Toolbar badge<br/>green OK / amber ! / red !!"]
+        TIP["Hover tooltip<br/>verdict + reasons"]
+        WARN["Warning page<br/>warning.html"]
+        ALLOW["Allow once<br/>session storage, 1 min"]
+    end
+
+    subgraph API["FastAPI service (api/main.py)"]
+        CHECK["POST /check"]
+        CACHE[("In-memory TTL cache<br/>salted SHA-256 keys<br/>50k entries, 1 h")]
+        AL{"Allowlist?<br/>CrUX top-1000"}
+        FE["Feature extraction<br/>35 lexical URL features<br/>string only, no fetch"]
+        XGB["XGBoost model<br/>phishguard.json"]
+        THR{"Thresholds<br/>amber 0.744 / red 0.957"}
+        WHY["Top 3 reasons<br/>SHAP contributions"]
+    end
+
+    NAV --> SW
+    HOVER -->|"runtime message"| SW
+    SW -->|"POST {url}"| CHECK
+    CHECK --> CACHE
+    CACHE -->|"hit"| SW
+    CACHE -->|"miss"| AL
+    AL -->|"yes: safe"| SW
+    AL -->|"no"| FE --> XGB --> THR --> WHY
+    WHY -->|"verdict, score, reasons"| SW
+    SW --> BADGE
+    SW --> TIP
+    SW -->|"red"| WARN
+    WARN -->|"user clicks"| ALLOW --> NAV
 ```
-Chrome extension ──POST /check──▶ FastAPI ──▶ URL feature extraction ──▶ XGBoost ──▶ verdict + score + top reasons
-   (badge, hover tooltip,                       (35 lexical features,      (thresholds tuned
-    warning page, allow once)                    string only, no fetch)     on validation)
+
+The model is built offline; the API only loads the saved files:
+
+```mermaid
+flowchart LR
+    RAW["Public URL lists<br/>JPCERT, PhishTank, ISCX,<br/>Kaggle, Chrome UX top 1M"] --> BUILD["build_dataset.py<br/>dedupe, normalize"]
+    BUILD --> SPLIT["Split<br/>phishing by date<br/>legit by domain<br/>top-10k held out"]
+    SPLIT --> TRAIN["train.py<br/>LogReg, RandomForest, XGBoost"]
+    TRAIN -->|"best on validation"| MODEL[("models/phishguard.json<br/>+ phishguard_meta.json")]
+    TRAIN -->|"tune on validation"| MODEL
+    MODEL --> EVAL["evaluate.py<br/>test, fresh feed,<br/>top-10k false alarms, latency"]
+    CRUX["CrUX top 1000"] --> ALB["build_allowlist.py"] --> ALLOWF[("models/allowlist.txt")]
+    MODEL --> SERVE["FastAPI /check"]
+    ALLOWF --> SERVE
 ```
+
+Nothing in either path opens or fetches a URL: features come from the URL text alone, and the API
+keeps no copy of the URLs it checks.
+
 
 > **Demo GIF:** _todo — record with a real browser (see [Recording the demo](#recording-the-demo))._
 
