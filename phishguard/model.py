@@ -73,6 +73,27 @@ def load_allowlist(path: str = DEFAULT_ALLOWLIST) -> frozenset[str]:
         return frozenset(l.strip().lower() for l in f if l.strip() and not l.startswith("#"))
 
 
+class _BoosterModel:
+    """Plain XGBoost Booster (no scikit-learn wrapper), so serving works with any
+    XGBoost >= 2.0 regardless of the installed scikit-learn version."""
+
+    def __init__(self, path: str):
+        import xgboost as xgb
+        self._xgb = xgb
+        self.booster = xgb.Booster()
+        self.booster.load_model(path)
+
+    def _dm(self, X):
+        return self._xgb.DMatrix(np.asarray(X, dtype=np.float32), feature_names=list(FEATURE_NAMES))
+
+    def predict_proba(self, X) -> np.ndarray:
+        p = self.booster.predict(self._dm(X))
+        return np.column_stack([1 - p, p])
+
+    def contributions(self, X) -> np.ndarray:
+        return self.booster.predict(self._dm(X), pred_contribs=True)
+
+
 def _load_model(path: str, kind: str, sha256: str | None):
     with open(path, "rb") as f:
         data = f.read()
@@ -83,10 +104,7 @@ def _load_model(path: str, kind: str, sha256: str | None):
             f"{os.path.basename(path)} is damaged or incomplete (checksum mismatch). "
             "Download the repository again, or rebuild it with scripts/train.py.")
     if kind == "xgboost":
-        from xgboost import XGBClassifier
-        m = XGBClassifier()
-        m.load_model(path)
-        return m
+        return _BoosterModel(path)
     import joblib  # logistic regression / random forest fallback
     return joblib.load(path)
 
@@ -115,10 +133,7 @@ class Predictor:
 
     def _contributions(self, x: np.ndarray) -> np.ndarray:
         if self.kind == "xgboost":
-            import xgboost as xgb
-            c = self.model.get_booster().predict(xgb.DMatrix(x, feature_names=list(FEATURE_NAMES)),
-                                                 pred_contribs=True)
-            return c[0, :-1]
+            return self.model.contributions(x)[0, :-1]
         if self.kind == "logreg":
             scaler, clf = self.model.named_steps["scaler"], self.model.named_steps["clf"]
             return (scaler.transform(x) * clf.coef_)[0]
