@@ -1,12 +1,5 @@
 # PhishGuard
 
-PhishGuard warns you before you click a phishing link. A Chrome extension asks a small FastAPI
-service whether a URL looks like phishing and shows a green, amber or red badge. Hovering a link
-shows the verdict next to it, and pages the model is confident about get a warning screen before
-they load, with an **Allow once** button.
-
-## Architecture
-
 ```mermaid
 flowchart LR
     subgraph Browser["Chrome extension (Manifest V3)"]
@@ -44,7 +37,14 @@ flowchart LR
     WARN -->|"user clicks"| ALLOW --> NAV
 ```
 
-The model is built offline; the API only loads the saved files:
+PhishGuard warns you before you click a phishing link. A Chrome extension asks a small FastAPI
+service whether a URL looks like phishing and shows a green, amber or red badge. Hovering a link
+shows the verdict next to it, and pages the model is confident about get a warning screen before
+they load, with an **Allow once** button.
+
+## How the model is built
+
+The model is built offline, and the API only loads the saved files:
 
 ```mermaid
 flowchart LR
@@ -61,7 +61,6 @@ flowchart LR
 
 Nothing in either path opens or fetches a URL: features come from the URL text alone, and the API
 keeps no copy of the URLs it checks.
-
 
 > **Demo GIF:** _todo — record with a real browser (see [Recording the demo](#recording-the-demo))._
 
